@@ -92,10 +92,10 @@ convergence, environment storage and recommended starting values. Check
 
 ## Start from a previous MPS file
 
-Set one parameter in `ImportMBSolverPara.m`, or set it after calling the importer:
+From this example directory, use the bundled MPS after calling the importer.
 
 ```matlab
-Para.DMRGInitialMPSFile = 'MPS/previous.mat';
+Para.DMRGInitialMPSFile = 'MPS/Model=XXZtest-Jxy=1-Jz=1-h=[0 0 0.1]-L=10-BC=OBC-D=100.mat';
 Rslt = GetDMRGRslt(Para);
 ```
 

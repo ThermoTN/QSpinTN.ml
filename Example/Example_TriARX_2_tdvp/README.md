@@ -26,7 +26,7 @@ In **PlotSiteLocation.m**, we provide the lattice geometry, with the red, green,
 
 **Note: We have omitted the parameters that were mentioned earlier.**
 
-Please see **Example_QSPinLib_TriARX_1_tanTRG** and **Example_QSpinLib_SpinChain_4_tdvp**.
+Please see [triangular-lattice tanTRG](../Example_TriARX_1_tanTRG/README.md) and [spin-chain TDVP](../Example_SpinChain_4_tdvp/README.md).
 
 
 ## DMRG preparation
@@ -39,10 +39,10 @@ convergence, environment storage and recommended starting values. Check
 
 ## Start from a previous MPS file
 
-Set one parameter in `ImportMBSolverPara.m`, or set it after calling the importer:
+From this example directory, use the bundled MPS after calling the importer.
 
 ```matlab
-Para.DMRGInitialMPSFile = 'MPS/previous.mat';
+Para.DMRGInitialMPSFile = 'MPS/Model=TLARX-J1xy=1-J1z=1-JPD=0.5-JGamma=0-J2xy=0-J2z=0-h=[0 0 0.1]-L=12-Lx=4-Ly=3-BCX=OBC-BCY=PBC-D=100.mat';
 Rslt = GetDMRGRslt(Para);
 ```
 

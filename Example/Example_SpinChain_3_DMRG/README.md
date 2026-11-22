@@ -33,10 +33,17 @@ The script leaves results in memory and does not export figures or files.
 
 ## Start from a previous MPS file
 
-Set one parameter in `ImportMBSolverPara.m`, or set it after calling the importer:
+After importing the parameters, save the first run's MPS and pass that same
+filename to the second run. `tempname` gives this example a fresh output path.
 
 ```matlab
-Para.DMRGInitialMPSFile = 'MPS/previous.mat';
+Para.saveMPS = true;
+Para.DMRGInitialMPSFile = '';
+Rslt = GetDMRGRslt(Para);
+mpsFile = [tempname, '.mat'];
+save(mpsFile, 'Para', 'Rslt');
+
+Para.DMRGInitialMPSFile = mpsFile;
 Rslt = GetDMRGRslt(Para);
 ```
 
@@ -53,16 +60,6 @@ canonical form and normalizes before solving.
 Inspect `Rslt.DMRGInfo.InitialStateUsed`, `InitialMPSFile` and `InitialEnergy` to
 confirm the source and its energy under the new Hamiltonian. A new solve still
 needs its own convergence checks.
-
-To make a reusable result file from the first run, enable `Para.saveMPS=true`
-before `GetDMRGRslt`, then explicitly save `Para` and `Rslt`:
-
-```matlab
-save('previous.mat', 'Para', 'Rslt');
-```
-
-The example itself continues to leave results in memory. Choose a different
-output filename when explicitly saving the new result.
 
 ## RSVD-CBE DMRG
 

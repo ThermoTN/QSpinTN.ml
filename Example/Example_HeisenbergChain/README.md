@@ -27,7 +27,7 @@ $$S(k,\omega)\simeq 6\int_0^{\rm t_{\rm max}} dt\, {\rm Re}[e^{i \omega t} g(k,t
 Here we provide two type window function, the Parzen window function and the staircase function, demonstrated in **WindowFunction.m**. Notably, the staircase function may lead to sub peaks, which may confuse the researcher. 
 
 ### Energy resolution ###
-The finite $t_{\rm max}$ leads to a finite energy resolution. To estimate the energy resolution, we consider the full width at half maximum of the Fourier transform of the window function. In practice, the energy resolution of Parzen window function is $\varepsilon\simeq 8/t_{\rm max}$. Please run **Energyresolution.m** to see the detail.
+The finite $t_{\rm max}$ leads to a finite energy resolution. To estimate the energy resolution, we consider the full width at half maximum of the Fourier transform of the window function. In practice, the energy resolution of Parzen window function is $\varepsilon\simeq 8/t_{\rm max}$. Please run [EnergyResolution.m](EnergyResolution.m) to see the detail.
 
 
 ## DMRG preparation
@@ -40,10 +40,10 @@ convergence, environment storage and recommended starting values. Check
 
 ## Start from a previous MPS file
 
-Set one parameter in `ImportMBSolverPara.m`, or set it after calling the importer:
+From this example directory, use the bundled MPS after calling the importer.
 
 ```matlab
-Para.DMRGInitialMPSFile = 'MPS/previous.mat';
+Para.DMRGInitialMPSFile = 'MPS/Model=XXZtest-Jxy=1-Jz=1-h=[0 0 0]-L=64-BC=OBC-D=100.mat';
 Rslt = GetDMRGRslt(Para);
 ```
 

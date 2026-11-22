@@ -138,10 +138,4 @@ physical API's experimental units. The right-side Id/Sz2 assignment in
 `InitHam_trotter` is corrected; that does not expand the validated physical
 forward profile to arbitrary spin or interaction classes.
 
-Numerical validation lives in `tests/test_iltrg_forward.m`: free spins, independent
-DM dimers, unit/energy scaling, observable normalization and exact restart.
-`tests/test_iltrg_j1j2.m` adds independent physical-ring matrix construction,
-grouped free spins, exact classical J1z–J2z transfer results, high-T quantum
-J1–J2 comparisons against two ED sizes, separate D/tau comparisons, J1=0 and
-J2=0 limits, scale invariance and grouped checkpoint checks. Keep artifacts
-outside the source checkout. These tests do not establish low-T convergence.
+For the small-system checks, see the [test entry points and coverage](references/parameters.md#shared-implementation-and-validation).

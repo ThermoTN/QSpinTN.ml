@@ -108,14 +108,10 @@ For local order and correlations, `DMRGObs/ObserveSpin` and `Correlate` use
 zeros. The `Observe_ezLv` convenience wrapper and shared `MPS2V` helper remain
 spin-1/2-specific.
 
-## Verification and interpretation
+## Ground-state convergence
 
-For a small tractable system, compare with independent ED and exercise both
-storage backends, mode switching, cache cleanup and MPS saving/loading. Validation
-scripts/logs for this update are local development artifacts, not distributed
-entry points. Compare each scientific model with ED when tractable, increase
-bond dimension/Krylov budget, and check independent seeds for competing states. Sweep convergence and one-site zero
-truncation error do not establish exactness. Do not extrapolate another project's
-benchmark to this checkout or a different system size. DMRG is a ground-state
-solver, not a direct finite-temperature Cm or susceptibility solver; geometry
-width, ordering and finite size still matter.
+Compare the ground-state energy with ED on the same small Hamiltonian. For the
+target geometry, vary the bond dimension and Krylov budget and check independent
+initial states when competing states are plausible. Fixed one-site sweeps
+optimize within the initial bond ranks, so check rank dependence even when the
+sweep stopping criteria pass.

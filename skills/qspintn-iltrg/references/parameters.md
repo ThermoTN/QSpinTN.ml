@@ -264,38 +264,11 @@ does not create a second interpolated grid. Its natural outputs are distinct
 from this physical API; `InterNum` no longer controls that wrapper's grid.
 `InitHam_trotter` also assigns right-side Id/Sz2 operators correctly.
 
-Run `tests/test_iltrg_forward.m` from outside the repository with an absolute
-artifact directory. It checks free spins, directed DM dimers, transfer gauge
-normalization, energy scaling, native/CGS units, natural wrappers and file/memory
-restart.
-
-Run `tests/test_iltrg_j1j2.m` with the same external-artifact convention for the
-blocked profile. It checks an independently assembled six-spin Hamiltonian
-with alternating NN, directed NNN DM and oblique field; grouped free-spin
-normalization on all axes; an exact infinite-chain J1z–J2z transfer reference;
-energy-scale invariance; the decoupled J1=0 and grouped J2=0 limits; and file/
-memory restart with changed-J2 rejection. Its quantum J1–J2 comparisons use
-independent eight- and ten-site ED at high temperature, then vary D and tau
-separately at common physical temperatures. These are small-D/high-T checks,
-not production convergence certification.
-
-Both suites passed in MATLAB R2022b on 2026-11-13. Representative errors from
-the J1–J2 run were:
-
-| Independent reference | Maximum discrepancy |
-| --- | --- |
-| Six-spin physical Hamiltonian vs grouped Hamiltonian | Frobenius norm 9.73e-16 K |
-| Classical infinite-chain J1z–J2z transfer matrix | lnZ per spin: 2.34e-15 |
-| Quantum J1=1 K, J2=0.4 K vs ten-site ED | lnZ per spin: 5.12e-9 |
-| Same quantum case, centered Cm on the same beta grid | 2.46e-6 J/(mol K) |
-
-The quantum comparison used Bz=0.2 T, gz=2, D=24, physical tau=0.005 K^-1
-and beta=0.01–0.32 K^-1 (T≥3.125 K). The Cm comparison differentiates the ED
-lnZ on the same grid, separating evolution error from derivative discretization.
-The suite also compares eight-/ten-site ED, D=16/24 and tau=0.01/0.005 K^-1.
-These figures apply to those test points; lower temperatures and stronger
-frustration require their own convergence checks. File and memory resumes
-reproduced the uninterrupted test trajectory exactly.
+Run the [forward API tests](../../../tests/test_iltrg_forward.m) for free-spin
+thermodynamics, units and checkpoint restart. The [J1–J2 tests](../../../tests/test_iltrg_j1j2.m)
+check the grouped Hamiltonian, classical transfer-matrix and finite-ring ED
+references, and restart after grouping. Pass each function an absolute output
+directory outside the checkout.
 
 Compare D and tau independently at common physical temperatures before interpreting
 low-T results. The current time evolution uses the existing first-order Trotter

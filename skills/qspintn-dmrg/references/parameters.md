@@ -174,7 +174,7 @@ such as `Sy` and raising/lowering operators use the physical ket index.
 Uncomputed diagonal/lower-triangular correlation entries are `NaN` (previously
 zero); do not treat them as measured zeros. The legacy `Observe_ezLv` convenience
 wrapper still selects spin-1/2 operators; the shared `MPS2V` helper also assumes
-`d=2`. The observable regression uses independent basis enumeration for `d=3`.
+`d=2`.
 
 ## Disk environments and MPS files
 
@@ -193,26 +193,3 @@ sweep position and complete checkpoint. Explicitly save `Para` and `Rslt` with
 existing `MPS/` filenames for cold runs. Filename warm starts append a
 `-warmstart-<timestamp>` suffix to the newly saved result. Select that new file
 explicitly in the TDVP loader. Update modes do not select separate directories.
-
-## Validation and provenance
-
-The core implementation was ported from the 2026-11-07 Nb3X8 DMRG handoff. The
-library port uses a configurable portable cache root and retains this
-repository's initializer instead of the Nb3X8 `my_InitMPS` hook. The general
-`ObserveSpin`/`Correlate` fixes are also included. Material-specific observable
-wrappers, production entry points and historical benchmark files are not included. No speedup for this checkout is inferred from those historical tests.
-
-Local validation used MATLAB R2025b Update 5. It covered independent dense ED
-for a complex six-site DM chain, both fixed modes and storage backends, actual
-auto handoff, warm starts, sweep budgets, bond caps, cache isolation/cleanup,
-nonzero-field magnetization and MPS saving/loading. The four DMRG example
-configurations were also compared with ED on six-site systems. Local and
-two-site observable contractions were checked against independent state-vector
-expectations for complex spin-1/2 and spin-1 states. The maximum configured MPS
-bond cap in these checks was 100.
-
-Validation scripts and generated logs are retained locally and are not part of
-this update. For a new scientific model, independently compare with ED where
-tractable, check bond/Krylov/sweep convergence and verify the requested storage
-backend. These small-system checks do not establish large-system convergence or
-performance.

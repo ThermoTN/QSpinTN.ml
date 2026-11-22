@@ -1,9 +1,7 @@
 # RSVD-CBE parameters and expansion strategy
 
 Select `DMRGUpdateSites="cbe"` or `TanTRGUpdateSites="cbe"`. These are single-site
-sweeps with **pre-expansion**, followed by SVD truncation to `MCrit`. The numeric
-implementation follows the projected-residual construction in
-`tanTRG_Spin/BondExpansionfunc/PreBE_RSVD.m`; it does not depend on QSpace.
+sweeps with **pre-expansion**, followed by SVD truncation to `MCrit`.
 
 This is the shared parameter reference for the [DMRG skill](../qspintn-dmrg/SKILL.md)
 and [tanTRG skill](../qspintn-tantrg/SKILL.md). Defaults below are implemented in

@@ -44,7 +44,7 @@ Consumers should validate the schema and referenced files, record the package Gi
 
 When changing a MATLAB entry point, parameter, normalization, output grid, or known limitation, update the corresponding skill in the same branch. Keep each skill's YAML name/description consistent with its manifest entry. Revise the unit contract identifier when its physical meaning changes; change schema versions for incompatible structural changes. Preserve the explicit distinction between direct natural-unit results and converted physical outputs.
 
-The present skills document the checked-in interfaces and known restrictions; they do not certify numerical execution on every platform. Examples may require prepared inputs, MATLAB toolboxes, platform-specific binaries, or local saving hooks. Keep numerical validation evidence separate from documentation/schema validation.
+The present skills document the checked-in interfaces and known restrictions; they do not certify numerical execution on every platform. Examples may require prepared inputs, MATLAB toolboxes, platform-specific binaries, or local saving hooks. When citing a numerical check, link to its tracked test. Cite a measured result only when the corresponding run output is also in this revision.
 
 The [DMRG skill](qspintn-dmrg/SKILL.md) covers one-site, two-site, RSVD-CBE and automatic
 mode switching, memory/disk environments, filename-based MPS warm starts, stopping

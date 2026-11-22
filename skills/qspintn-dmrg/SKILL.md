@@ -5,9 +5,10 @@ description: Use QSpinTN one-site, two-site, RSVD-CBE or hybrid DMRG for ground 
 
 # DMRG
 
-All source paths are relative to the QSpinTN.ml repository root. Read
-[ManyBodySolver/DMRG/README.md](../../ManyBodySolver/DMRG/README.md) for the complete
-parameter, stopping and storage contract.
+All source paths are relative to the QSpinTN.ml repository root. Read the
+[parameter guide](references/parameters.md) for the complete
+parameter, stopping and storage contract, including code defaults and recommended
+starting values. Read its parameter table before generating or changing `Para`.
 
 ## Configure and run
 
@@ -55,19 +56,21 @@ not checkpoint resumption.
 
 ## RSVD-CBE controls
 
-Use the [shared CBE contract](../../ManyBodySolver/TensorFunction/CBE.md).
-`CBERatio=.1`, `CBEOversampling=8`, `CBEPowerIterations=1` and `CBESvdTol=1e-12`
-are defaults. `CBEExpansionCap=[]` permits a temporary target
-`ceil((1+CBERatio)*MCrit)`; set it to `MCrit` for a strict working-bond cap, noting
-that already saturated bonds then cannot expand. The post-update retained cap
-is always `MCrit`. The algorithm projects out both kept spaces, selects residual
+Read the [shared CBE parameter table and worked examples](../references/cbe.md)
+for meanings, defaults and recommended starting values. For positive `CBERatio`,
+the temporary target is `ceil((1+CBERatio)*MCrit)` even when the current bond is
+below `MCrit`; requested growth is target minus current dimension, subject to
+available residual directions. `CBEExpansionCap=MCrit` enforces a strict working
+cap but prevents expansion at saturated bonds. `CBERatio=0` disables expansion.
+The post-update retained cap is always `MCrit`.
+The algorithm projects out both kept spaces, selects residual
 directions by RSVD, preserves the input state during expansion, then truncates
 after optimization. It does not use random padding as a substitute for CBE.
 
 CBE uses the generic one-site initializer and accepts filename warm starts.
 `OneSiteSweepSeconds` / `OneSiteLocalIterations` include CBE solves;
 `DMRGInfo.CBE` records expansion time, added states, maximum temporary bond and
-nonzero discarded weights. Fixed one-site zero-truncation semantics do not apply.
+SVD discarded weights, which may be nonzero. Fixed one-site zero-truncation semantics do not apply.
 For timing, restart each method from the same saved input, report actual bonds,
 and separate initialization from a complete bidirectional sweep.
 

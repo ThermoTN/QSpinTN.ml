@@ -10,8 +10,9 @@ For standalone thermal calculations, prefer `ManyBodySolver/iLTRG/iLTRGForward.m
 `[result,state] = iLTRGForward(request,options)`. The numerical API version is
 `qspintn.iltrg.forward.v1`; check
 [interface.json](../../ManyBodySolver/iLTRG/interface.json) before integrating it.
-Read [the API guide](../../ManyBodySolver/iLTRG/README.md) for fields, units,
-callbacks, direct MATLAB examples and checkpoint handoff.
+Read [the API guide](references/parameters.md) for fields, units,
+code defaults, recommended starts, callbacks, direct MATLAB examples and checkpoint
+handoff. Read its request/options tables when preparing a numerical call.
 
 ## Applicability and model preparation
 

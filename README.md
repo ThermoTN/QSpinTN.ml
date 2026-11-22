@@ -38,9 +38,14 @@ The units skill also explains heat-capacity J/mJ conversion and magnetization cu
 
 When an algorithm interface or physical convention changes, update its skill and any affected contract in the same revision. Consumers should record the package commit and content hashes; see the [interface and maintenance guide](skills/README.md). This skill extraction and documentation were developed with GPT assistance.
 
+Parameter meanings, defaults and recommended starting values are maintained in
+[`skills/`](skills/README.md#documentation-layout-and-parameter-lookup), with
+method-specific references and a single [shared CBE guide](skills/references/cbe.md).
+Solver README files serve as navigation; runnable settings remain in the examples.
+
 ## Reusable iLTRG forward calculation ##
 
-The [iLTRG numerical API](ManyBodySolver/iLTRG/README.md) accepts explicit AB/BA
+The [iLTRG numerical API](skills/qspintn-iltrg/SKILL.md) accepts explicit AB/BA
 spin interactions and optional uniform next-nearest-neighbor `terms_nnn` for
 spin-1/2 J1–J2 chains, including real anisotropic and directed DM terms. The
 range-two path groups two physical spins while retaining per-physical-spin
@@ -238,8 +243,8 @@ Please [join our Slack community](https://join.slack.com/t/qspintnml/shared_invi
 
 ### RSVD-CBE and thermal environment storage
 
-[DMRG](ManyBodySolver/DMRG/README.md) accepts `DMRGUpdateSites="cbe"`;
-[tanTRG](ManyBodySolver/tanTRG/README.md) accepts `TanTRGUpdateSites="cbe"` and
+[DMRG](skills/qspintn-dmrg/SKILL.md) accepts `DMRGUpdateSites="cbe"`;
+[tanTRG](skills/qspintn-tantrg/SKILL.md) accepts `TanTRGUpdateSites="cbe"` and
 `TanTRGEnvStorage='disk'` (also for fixed one/two-site modes). Updated example
-importers expose the [RSVD controls](ManyBodySolver/TensorFunction/CBE.md).
+importers expose the [RSVD controls](skills/references/cbe.md).
 `MCrit` caps retained states; `CBEExpansionCap` optionally caps temporary expansion.

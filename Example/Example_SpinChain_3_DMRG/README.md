@@ -4,30 +4,12 @@ Run `RunQSpinLib_DMRG.m` from this directory for the spin-1/2 XXZ chain:
 
 $$H=\sum_{i=1}^{L-1} J_{xy}(S_i^x S_{i+1}^x+S_i^y S_{i+1}^y)+J_z S_i^z S_{i+1}^z-\sum_{i=1}^L\mathbf{h}\cdot\mathbf{S}_i.$$
 
-## Parameters
+## Solver configuration
 
-`ImportMBSolverPara.m` sets the complete DMRG configuration:
-
-```matlab
-Para.MCrit = 100;
-Para.saveMPS = false; % true returns T/H; it does not write a file
-Para.DK = 20;
-Para.tol = 1e-12; % Local Lanczos Ritz-energy change / breakdown
-Para.DMRGStepMax = 100; % Maximum sweeps per stage
-Para.DMRGSweepTol = 1e-8; % Relative energy AND change of maximum bond entropy
-Para.DMRGUpdateSites = "auto"; % Or numeric 1 / 2
-Para.DMRGEnvStorage = 'memory'; % Or 'disk'
-Para.DMRGInitialMPSFile = ''; % Or the filename of a previous MPS result
-Para.DMRGEnvRoot = fullfile(tempdir, 'qspintn_dmrg');
-Para.DMRGKeepEnv = true; % false removes this run's disk cache on exit
-```
-
-Auto starts with two-site sweeps and switches to one-site on a resolved energy
-rise. Each stage has its own `DMRGStepMax` budget; convergence can occur before a
-switch. To exercise environment saving, select `'disk'`; every call creates a
-unique directory, reported in `Rslt.EnvDir`. Environment files alone cannot
-resume a run. See the [solver contract](../../ManyBodySolver/DMRG/README.md) for
-exact convergence rules, initialization limits, timing fields and cleanup.
+Edit `ImportMBSolverPara.m`, or override fields after calling it. The
+[DMRG skill](../../skills/qspintn-dmrg/SKILL.md) links to the maintained
+[parameter table and solver contract](../../skills/qspintn-dmrg/references/parameters.md)
+with defaults, recommended starts, modes, stopping criteria and storage semantics.
 
 ## Results
 
@@ -84,9 +66,8 @@ output filename when explicitly saving the new result.
 
 ## RSVD-CBE DMRG
 
-After importing parameters, select `Para.DMRGUpdateSites="cbe"` for controlled
-bond pre-expansion followed by single-site optimization and SVD truncation.
-It also accepts `DMRGInitialMPSFile`. The importer exposes `CBERatio`,
-`CBEOversampling`, `CBEPowerIterations`, `CBESvdTol` and `CBEExpansionCap`.
-See the [CBE contract](../../ManyBodySolver/TensorFunction/CBE.md) for temporary
-versus retained caps and [DMRG diagnostics](../../ManyBodySolver/DMRG/README.md).
+After the importer, set `Para.DMRGUpdateSites="cbe"`. Parameter meanings,
+recommended values and expansion below a full bond are maintained in the
+[shared CBE guide](../../skills/references/cbe.md). Read the
+[DMRG parameter guide](../../skills/qspintn-dmrg/references/parameters.md)
+for warm starts and diagnostics.

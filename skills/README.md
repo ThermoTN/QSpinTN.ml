@@ -10,6 +10,30 @@ For fitting strategy choices, read [Bayesian optimization](qspintn-bayesian-opti
 
 The [units skill](qspintn-units/SKILL.md) covers Cm, susceptibility and M–H data: natural versus physical solver outputs, J/mJ, tesla/oersted, SI/CGS susceptibility, and μB/spin versus literal μB/mol, emu/mol and A·m²/mol. It includes conversions in both directions, molar and mass normalization, and numerical examples. The existing thermal-unit JSON contract remains unchanged; documenting magnetization conversion does not add an M–H fitting adapter. An application's default experimental normalization must be recorded separately from the package's output convention.
 
+## Documentation layout and parameter lookup
+
+`skills/` is the maintained home for solver parameter meanings, code defaults,
+recommended starting values and interface semantics. Each `SKILL.md` gives the
+workflow and links to detail loaded for that method; substantial parameter/API
+contracts live in its `references/parameters.md`. Shared controls live once in
+`skills/references/`. Keep these relative paths together when packaging skills.
+
+| Need | Maintained reference |
+| --- | --- |
+| DMRG controls, MPS input, convergence, environments and diagnostics | [DMRG parameters](qspintn-dmrg/references/parameters.md) |
+| tanTRG controls, SETTN rank, beta schedule, environments and results | [tanTRG parameters](qspintn-tantrg/references/parameters.md) |
+| Shared RSVD-CBE controls, underfilled bonds and temporary caps | [CBE parameters and expansion strategy](references/cbe.md) |
+| iLTRG physical request, units, runtime options and checkpoints | [iLTRG parameters](qspintn-iltrg/references/parameters.md) |
+| Short ED, XTRG and TDVP interfaces | [ED](qspintn-ed/SKILL.md), [XTRG](qspintn-xtrg/SKILL.md), [TDVP](qspintn-dynamics/SKILL.md) |
+
+Method-directory README files provide entry-point navigation and links here.
+Example README files explain the model and how to run it; executable parameter
+assignments stay in the example `.m` files. Maintain generic parameter tables
+here rather than copying them into solver or example README files. Distinguish
+an omitted-field code default from an example setting or recommended start.
+Recommendations require numerical convergence checks for the intended regime.
+The iLTRG executable `interface.json` and existing unit contract keep their paths.
+
 ## Discovery contract
 
 [manifest.json](manifest.json) uses schema `qspintn.skills.v1`. Each `skills` entry supplies `name`, `description`, `path`, and `method`; paths resolve relative to this directory. `method` is the package solver identifier (`ED`, `iLTRG`, `XTRG`, `tanTRG`, `DMRG`, or `TDVP`), or null for shared guidance. `contracts.thermal_units` points to [the thermal-unit contract](contracts/thermal_units.json), also relative to this directory.
@@ -25,7 +49,8 @@ The present skills document the checked-in interfaces and known restrictions; th
 The [DMRG skill](qspintn-dmrg/SKILL.md) covers one-site, two-site, RSVD-CBE and automatic
 mode switching, memory/disk environments, filename-based MPS warm starts, stopping
 diagnostics and MPS handoff.
-Its detailed parameter/output contract is in [the DMRG README](../ManyBodySolver/DMRG/README.md).
+Its detailed [parameter/output contract](qspintn-dmrg/references/parameters.md)
+includes code defaults and recommended starting values.
 
 The [iLTRG guide](qspintn-iltrg/SKILL.md) now documents the reusable
 `iLTRGForward` numerical interface, explicit physical units and tensor restart.

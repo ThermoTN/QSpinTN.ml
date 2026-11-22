@@ -13,9 +13,9 @@ To save time, you can directly run **Benchmark.m**.
 $$H=\sum_{i=1}^{L-1} J_{xy} (S_i^x S_{i+1}^x + S_i^y S_{i+1}^y) + J_z S_i^z S_{i+1}^z - \sum_{i=1}^L (h_x S_i^x + h_y S_i^y + h_z S_i^z)$$
 
 ## Algorithm ##
-We start from the density matrix at high temperature $\rho(\tau_0) = e^{-\tau_0 H}$ with $T=1/\tau_0$ and $\tau_0 << 1$.
+We start from the density matrix at high temperature $\rho(\tau_0) = e^{-\tau_0 H}$ with $\beta=2\tau_0$ and $T=1/(2\tau_0)$ and $\tau_0 << 1$.
 To construct the matrix product operator (MPO) of $\rho(\tau_0)$, we use the series-expansion thermal tensor network (SETTN) algorithm following as \
-$\rho(\tau_0) = \sum_{n=0}^{n_{\rm max} - 1} \frac{(-\tau_0)^n}{n!}H^n$.\
+$\rho(\tau_0) = \sum_{n=0}^{n_{\rm max}} \frac{(-\tau_0)^n}{n!}H^n$.\
 With this initinal state, we carry out imaginary-time evolution by using the time-dependent varitional principle to obtain the MPO of $\rho(\beta/2)$.
 
 ## Results ##
@@ -46,75 +46,22 @@ Rslt = GettanTRGRslt(Para);
 ```
 Note: Please do not modify ```Para.ThDQ```.
 
-### ImportMBSolverPara.m ###
-* Set the temperature $\tau_0$ for SETTN initialization.
-```matlab
-Para.tau0 = 2^-15;
-```
+### ImportMBSolverPara.m
 
-* Set the temperature step of tanTRG.
-```matlab
-Para.beta_max = 32;
-[Para.tau_step, Para.beta_c ] = GetStepFunc(Para.tau0, [1, 0.25], Para.beta_max);
-```
-For the present case, the temperature will exponentially (double) increase to 1, and then linearly increase to 32 (with step $4\times0.25=1$). 
-Please see ```Rslt.beta``` for more details. 
-
-**For advanced users:**
-We provide a method for arbitrarily designing the step size as
-```matlab
-[Para.tau_step, Para.beta_c ] = GetStepFunc(Para.tau0, [B, step1, step2, ..., stepN], [beta1, beta2, ..., beta_max]);
-```
-Thus the temperature will double increase to **B**, and then linearly increase to **beta1** with step **4*step1**, 
-and then linearly increase to **beta2** with step **4*step2** and so on.
-
-**Note: The step size should not be too large.**
-
-* Set the tolerance of singular value decomposition.
-```matlab
-Para.TSRGStol = 1e-12;
-```
-The theoretical numerical accuracy (i.e. the numerical accuracy with infinite bond dimension) of the program will be at the same order of magnitude as this parameter.
-
-* Set the time evolution mode of tanTRG
-```matlab
-Para.Full2 = true;
-Para.beta_switch = 2; 
-```
-For this case, we perform 2-site tanTRG all the time. If set ```Para.Full2 = flase;```, the progrem will perform 2-site tanTRG before ```Para.beta_switch``` and the perform 1-site tanTRG.
-
-* Set the bond dimesnion of MPO.
-```matlab
-Para.MCrit = 200;
-```
-
-* Set the parameter of SETTN with the max expansion 4.
-```matlab
-Para.Ver = 'Memory';
-% max iterations of MPO varitional product
-Para.VariProd_step_max = 10000;
-% max iterations of MPO varitional sum
-Para.VariSum_step_max = 10000;
-% max expensian order of SETTN
-Para.SETTN_init_step_max = 4;
-```
+The importer contains this example's executable settings. Read the
+[tanTRG skill](../../skills/qspintn-tantrg/SKILL.md) and its
+[parameter and schedule guide](../../skills/qspintn-tantrg/references/parameters.md)
+for defaults, recommended starts, SETTN rank, SVD cutoffs and beta-step semantics.
+Adjust the local `GetStepFunc` call there to change this example's schedule.
 
 ### GettanTRGCorr.m ###
 Calculate the corretion function with the MPO. (Optional)
 
 ## RSVD-CBE tanTRG and disk environments
 
-The tanTRG importer exposes explicit method and storage controls. After import:
-
-```matlab
-Para.TanTRGUpdateSites = "cbe"; % 1, 2, "cbe", or "auto"
-Para.TanTRGEnvStorage = 'disk';
-Para.TanTRGEnvRoot = '/tmp/ygao';
-Para.TanTRGKeepEnv = false;
-```
-
-`"auto"` preserves `Full2`/`beta_switch`; `"cbe"` uses the importer's RSVD controls
-and retains at most `MCrit` states after each update. `CBEExpansionCap` separately
-limits temporary expansion. Disk mode stores rolling environments for all three
-methods; it does not save the full MPO or SETTN workspace. Full-result hooks
-remain separate. See [tanTRG parameters and timing](../../ManyBodySolver/tanTRG/README.md).
+After the tanTRG importer, set `Para.TanTRGUpdateSites="cbe"` to use CBE, or
+`Para.TanTRGEnvStorage='disk'` to offload environments. Choose a writable scratch
+root for the machine. Parameter meanings, defaults and starting values live in
+the [tanTRG parameter guide](../../skills/qspintn-tantrg/references/parameters.md)
+and [shared CBE guide](../../skills/references/cbe.md). Environment storage and
+full-result saving are separate; the guide explains the supported output.

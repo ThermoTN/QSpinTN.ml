@@ -6,8 +6,9 @@ description: Use QSpinTN one-site, two-site or RSVD-CBE tanTRG for thermal MPO e
 # tanTRG
 
 All source paths are relative to the QSpinTN.ml repository root. Read the
-[solver contract](../../ManyBodySolver/tanTRG/README.md) for full parameters,
-storage lifetime, normalization and diagnostics.
+[parameter guide](references/parameters.md) for full parameters,
+code defaults, recommended starting values, SETTN rank, storage lifetime,
+normalization and diagnostics. Read its parameter table before configuring `Para`.
 
 `ManyBodySolver/tanTRG/GettanTRGRslt.m` builds `InitHam`, initializes `SETTN`,
 and calls `tanTRGMain`. Follow `Example/Example_SpinChain_2_tanTRG/` for geometry,
@@ -21,12 +22,16 @@ Numeric `1` / `2` force fixed one-site / two-site; `"cbe"` enables one-site ther
 projector splitting with RSVD pre-expansion. This is imaginary-time evolution,
 not real-time TDVP. Fixed one-site cannot grow the initial MPO ranks.
 
-The [shared CBE contract](../../ManyBodySolver/TensorFunction/CBE.md) defines
+Read the [shared CBE parameter table and worked examples](../references/cbe.md) for
 `CBERatio`, `CBEOversampling`, `CBEPowerIterations`, `CBESvdTol`, and
 `CBEExpansionCap`. Retained bonds are capped at `MCrit`; temporary expansion can
-exceed it unless explicitly capped. CBE-tanTRG truncates with `TSRGStol`, updates
+exceed it unless explicitly capped. For positive `CBERatio`, an underfilled bond
+still targets `ceil((1+CBERatio)*MCrit)`, with additions limited by the gap to
+that target and available residual directions. `CBEExpansionCap=MCrit` prevents
+expansion at saturated bonds; `CBERatio=0` disables all expansion.
+CBE-tanTRG truncates with `TSRGStol`, updates
 the logarithmic norm, and includes backward bond evolution. CBE discarded
-weight is not the fixed one-site value zero.
+weight measures the SVD loss and can be nonzero, unlike the fixed one-site placeholder.
 
 ## Storage and outputs
 

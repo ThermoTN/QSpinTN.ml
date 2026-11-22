@@ -1,20 +1,6 @@
 function [ Lattice, ModelConf ] = SpinModel_KitaevHei( )
-% -------------------------------------------------------------
-% Triangular lattice
-% XXZ model
-% Parameter:
-%           J1xy        Nearest neighbor SxSx+SySy term
-%           J1z         Nearest neighbor SzSz term
-%           J2xy        Next-nearest neighbor SxSx+SySy term
-%           J2z         Next-nearest neighbor SzSz term
-%           gx          Lande factor of Sx direction
-%           gz          Lande factor of Sz direction
-%
-% Hamiltonian:
-%   H = \sum_<i,j> J1xy (Sx_i Sx_j + Sy_i Sy_j) + J1z Sz_i Sz_j
-%       + \sum_<<i,j>> J1xy (Sx_i Sx_j + Sy_i Sy_j) + J2z Sz_i Sz_j
-%       - h\sum_i Sh_i
-% -------------------------------------------------------------
+% Honeycomb Kitaev-Heisenberg model on x-, y- and z-type bonds.
+% A gamma bond carries J Si.Sj + Kgamma Si^gamma Sj^gamma.
 
 % =============================================================
 % DEFAULT SETTINGS
@@ -26,15 +12,15 @@ ModelConf.AvlbSolver = {'ED', 'XTRG', 'DMRG', 'tTRG'};    % can be solved by ED 
 ModelConf.LocalSpin = '1/2';
 ModelConf.Symm = 'C';
 % Parameters' name in Hamiltonian
-ModelConf.Para_Name = {'J'};
+ModelConf.Para_Name = {'J'; 'Kx'; 'Ky'; 'Kz'};
 % Parameters' unit
 %  'K':   Set the unit as Kelvin.
 %  'ES':  Set the unit as energy scale, i.e. the correspoding term
 %         interaction strength is [*] times of energy scale.
-ModelConf.Para_Unit = {'K'};
+ModelConf.Para_Unit = {'K'; 'K'; 'K'; 'K'};
 % Energy scale of this model, choose one from ModelConf.Para_Name
 ModelConf.Para_EnScale = 'J';
-ModelConf.Para_Range = cell(length(ModelConf.Para_Name), 1);
+ModelConf.Para_EnScaleWhenZero = 1;  % kelvin, for the J = 0 limit
 
 ModelConf.gFactor_Num = 3;
 % Choose the type of Lande g factor
@@ -65,8 +51,8 @@ Lattice.L = Lattice.Lx * Lattice.Ly;
 % =============================================================
 % PARAMETERS OPTIMIZATION RANGE SETTINGS
 % =============================================================
-% J range
-ModelConf.Para_Range{1} = [-2, 2];
+% Independent exchange ranges in kelvin
+ModelConf.Para_Range = repmat({[-2, 2]}, 4, 1);
 % gx range
 ModelConf.gFactor_Range{1} = [4, 4.6];
 % gy range

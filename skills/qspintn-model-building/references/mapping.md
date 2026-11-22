@@ -120,7 +120,7 @@ Other local physics is a separate model contribution:
 
 For S=1/2, `(Sz)^2=I/4`; uniform D adds `LD/4` to every energy. This affects the absolute energy origin but neither Cm nor finite-field M/H for this spin-only model, so those data cannot determine D. For S≥1 the term can be nontrivial, requiring the appropriate local basis and supported solver path.
 
-The checked-in `AutomataInit.m` one-site branch adds to `H.A{JmpIn}(1,end,:,:)` although `JmpIn` is undefined there. It is therefore not a usable generic non-field on-site implementation. `AutomataInit1Site.m` is a different code path and supports the existing Zeeman handling. To enable arbitrary local terms, first implement or repair a dedicated numerical path within the authorized project, then test a minimal system, its matrix and its response to field. autoQMagen v1/v2 deliberately rejects such declarations; the current skill describes the distinction and required work without claiming it is already supported.
+For direct construction, `AutomataInit_MPO(Intr,Para,L)` accumulates a one-site matrix specified as a single record. This includes a Hubbard double-occupation term in a four-state Fock basis. The named-map entry point `AutomataInit(Para)` has an undefined `JmpIn` in its one-site branch. `AutomataInit1Site.m` handles the native spin Zeeman term, and autoQMagen v1/v2 only accepts its declared spin interactions. [Automata MPO and fermionic operator strings](../../qspintn-automata-mpo/SKILL.md)
 
 ## 6. Check the generated map before fitting
 

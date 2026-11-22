@@ -5,7 +5,7 @@ if nargin == 3
     Para_List = varargin{2};
     
     ES_pos = find(strcmp(QMagenConf.ModelConf.Para_Name, QMagenConf.ModelConf.Para_EnScale), 1);
-    QMagenConf.ModelParaValue.ES = abs(Para_List(ES_pos));
+    QMagenConf.ModelParaValue.ES = referenceScale(QMagenConf.ModelConf, Para_List(ES_pos));
     
     if QMagenConf.ModelParaValue.ES == 0
         error('Energy should not be zero! \n')
@@ -33,7 +33,7 @@ else
         error('Not enough input arguement!')
     else
         ES_pos = find(strcmp(varargin, QMagenConf.ModelConf.Para_EnScale), 1);
-        QMagenConf.ModelParaValue.ES = abs(varargin{ES_pos + 1});
+        QMagenConf.ModelParaValue.ES = referenceScale(QMagenConf.ModelConf, varargin{ES_pos + 1});
         if QMagenConf.ModelParaValue.ES ~= 1
             error('The energy scaling should be 1!')
         end
@@ -51,3 +51,9 @@ else
 end
 end
 
+function scale = referenceScale(model, coupling)
+scale = abs(coupling);
+if scale == 0 && isfield(model, 'Para_EnScaleWhenZero')
+    scale = model.Para_EnScaleWhenZero;
+end
+end

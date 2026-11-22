@@ -15,6 +15,12 @@
       "method": null
     },
     {
+      "name": "qspintn-automata-mpo",
+      "description": "Construct finite QSpinTN matrix product operators from ordered local operator strings with AutomataInit_MPO, including explicit Jordan–Wigner signs for fermionic hopping, observables and spinful Hubbard Hamiltonians.",
+      "path": "qspintn-automata-mpo/SKILL.md",
+      "method": null
+    },
+    {
       "name": "qspintn-ed",
       "description": "Use QSpinTN exact diagonalization for small finite spin systems, thermal benchmarks, and high-temperature model exploration.",
       "path": "qspintn-ed/SKILL.md",

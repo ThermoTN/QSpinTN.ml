@@ -21,6 +21,7 @@ The `dev` branch introduces [versioned method skills](skills/README.md) for exte
 | [Method selection](skills/qspintn-method-selection/SKILL.md) | Choosing a many-body method and checking its applicability |
 | [Bayesian optimization](skills/qspintn-bayesian-optimization/SKILL.md) | Choosing acquisition functions, exploration/refinement settings, log10-loss proposals and compatible continuation |
 | [Model building](skills/qspintn-model-building/SKILL.md) | Constructing interactions, checking conventions and validating new finite Hamiltonians |
+| [Automata MPO construction](skills/qspintn-automata-mpo/SKILL.md) | Turning local operator strings into a finite MPO, including fermionic Jordan–Wigner strings and the Hubbard model |
 | [ED](skills/qspintn-ed/SKILL.md) | Finite-system thermal calculations and small-system benchmarks |
 | [iLTRG](skills/qspintn-iltrg/SKILL.md) | Infinite-chain thermal calculations and current interface limitations |
 | [XTRG](skills/qspintn-xtrg/SKILL.md) / [tanTRG](skills/qspintn-tantrg/SKILL.md) | Thermal tensor-network inputs, outputs, and convergence checks |

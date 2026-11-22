@@ -17,6 +17,14 @@ Keep a list of independent parameters, fixed values and equality constraints. Su
 
 For native QSpinTN models, implement a metadata function `SpinModel/SpinModel_<Name>.m` and an interaction map in `SpinModel/IntrcMap_Folder/`. Review `SpinModel_XXZtest.m`, `IntrcMap_XXZtest.m`, `UtilityFunc/GetModel.m` and `UtilityFunc/PassPara.m` together: metadata and the map must agree on parameter order, spin, geometry, g directions and scale. Declaring `AvlbSolver` does not verify that a solver can execute the model. iLTRG additionally needs its own compatible Trotter construction.
 
+### Finite two-dimensional examples
+
+- **Honeycomb Kitaev–Heisenberg (`KitaevHei`).** The catalog parameter order is `[J, Kx, Ky, Kz]` in kelvin. Each bond of type γ carries `J Si·Sj + Kγ Si^γ Sj^γ`. Set J to zero for pure Kitaev exchange, or all three K values to zero for pure Heisenberg exchange. The brick-wall strip uses odd Lx, even Ly, open x and open or periodic y. In a direct `Para.Model` call, the legacy scalar `K` sets all three bond couplings; explicit components override it. [Six-site honeycomb example](../../Example/Example_2D_ModelBuilding/BuildKitaevHei.m)
+- **Shastry–Sutherland (`SLSS`).** `[J, JD]` in kelvin couples square edges and orthogonal diagonal dimers, respectively, through `Si·Sj`. Number sites by `(x-1)*Ly+y`. Periodic directions require even length to tile the two-site pattern. The catalog defaults to a 4×2 torus; a periodic direction of length two counts both translated square edges between the same endpoints. Use `[Intr,edges,dimers] = IntrcMap_SLSS(Para)` to inspect the physical bond sets. On a doubly periodic L-site sample there are 2L edges and L/2 dimers, with one dimer touching each site. The 4×4 example includes the corner dimer `[4,13]`. [Periodic SS example](../../Example/Example_2D_ModelBuilding/BuildShastrySutherland.m)
+- **Directed two-dimensional DM.** Supply each physical arrow once and give its row of `[Dx,Dy,Dz]` in the same order. The example numbers an open square and traverses `1→2→4→3→1`. Its map combines uniform Heisenberg J with a different DM vector on each edge, uses the full complex Sy, and permutes the endpoint operators together with the site IDs. [Square plaquette](../../Example/Example_2D_ModelBuilding/BuildSquareDM.m) · [Interaction map](../../Example/Example_2D_ModelBuilding/IntrcMap_SquareDM.m)
+
+### Other model interfaces
+
 For the direct infinite-chain iLTRG API, a new native model file is unnecessary
 when the Hamiltonian fits its spin-1/2 real-bilinear profile: use `terms_ab`,
 `terms_ba` and optional uniform `terms_nnn` for physical distances one and two.
@@ -84,14 +92,16 @@ For separated sites, AutomataInit inserts identities between the endpoints. Sort
 
 The pipeline is `physical graph → fixed site ordering → site/operator/J → AutomataInit → AutomataInit1Site → MPO2H/solver`. For a two-site record, only list its endpoint operators: the constructor propagates identities through intervening sites. Estimate MPO cost from the number of interaction records crossing each cut; alternative orderings can reduce this number while preserving the graph. Reordering does not reduce ED dimension `(2S+1)^L`.
 
-Some older maps return `JmpOut/JmpIn/CS` rather than `site/operator/J`; do not assume they match the current constructor. The checked-in constructor's one-site branch refers to an undefined `JmpIn`. Arbitrary on-site interactions therefore require a separately fixed and tested path. The ordinary Zeeman term uses `AutomataInit1Site.m`, which is a distinct path; do not duplicate it in the interaction map.
+Some older maps return `JmpOut/JmpIn/CS` and require conversion for this constructor. For an explicit record list, `AutomataInit_MPO(Intr,Para,L)` supports one-site matrices and multisite strings, including Jordan–Wigner factors for fermions. The named-map entry point `AutomataInit(Para)` still refers to an undefined `JmpIn` in its one-site branch. The native Zeeman term is added separately by `AutomataInit1Site.m`. [Automata MPO construction](../qspintn-automata-mpo/SKILL.md)
 
 The XXZtest map represents y exchange with `Yreal = imag(Sy)` and a negative coefficient: Sy⊗Sy = −Yreal⊗Yreal. This is a paired convention. Copying the real matrices while keeping a positive coefficient reverses the yy coupling. Verify the resulting dense Hamiltonian instead of inferring signs from variable names.
 
 ## Energy and field conventions
 
 The legacy direct `GetModel(conf,g,values)` convention selects ES from the absolute
-value of `Para_EnScale`, which must be nonzero on that path. K parameters are divided
+value of the reference coupling named in `Para_EnScale`. For `KitaevHei` and
+`SLSS` the reference is |J|, with a 1 K reference when J is zero. Other models
+require a nonzero reference unless they declare a fallback. Kelvin parameters are divided
 by ES; parameters marked ES may be dimensionless ratios. Inspect their actual map
 use: an XXZ ratio Delta can produce a physical J*Delta term and is not itself K.
 

@@ -1,56 +1,28 @@
-function [Intr] = IntrcMap_KitaevHei(Para)
-
-[ Bond_info, ~, ~ ] = Bond_Info_Kitaev( Para );
-% keyboard;
-% keyboard;
-int_cell = cell(1, 5);
-count = 1;
-
-% OBC part
-
-for i = 1:1:length(Bond_info)
-    [int_cell, count] = add_intr(Para, int_cell, Bond_info(i, :), count);
+function Intr = IntrcMap_KitaevHei(Para)
+% Each gamma bond carries J Si.Sj + Kgamma Si^gamma Sj^gamma.
+bonds = Bond_Info_Kitaev(Para);
+model = Para.Model;
+J = 0;
+if isfield(model, 'J')
+    J = model.J;
 end
-
-[Sx, Sy, Sz, Id] = SpinOp(Para.d);
-Sy = imag(Sy);
-for it = 1:length(int_cell)
-    Intr(it).site = sort([int_cell{it,1}, int_cell{it,2}]);
-    Intr(it).operator = {eval(int_cell{it,3}), eval(int_cell{it,4})};
-    if strcmp(int_cell{it,3}, 'Sy')
-        Intr(it).J = -int_cell{it,5};
-    else
-        Intr(it).J = int_cell{it,5};
+K = zeros(1, 3);
+if isfield(model, 'K')
+    K(:) = model.K;  % isotropic shorthand used by older direct callers
+end
+names = {'Kx', 'Ky', 'Kz'};
+for a = 1:3
+    if isfield(model, names{a})
+        K(a) = model.(names{a});
     end
 end
 
-% Intr = struct('JmpOut', int_cell(:,1), 'JmpIn', int_cell(:,2), ...
-%               'JmpOut_type', int_cell(:,3), 'JmpIn_type', int_cell(:,4), 'CS', int_cell(:,5));
-% 
-% for i = 1:1:length(Intr)
-%     if Intr(i).JmpOut > Intr(i).JmpIn
-%         T = Intr(i).JmpIn;
-%         Intr(i).JmpIn = Intr(i).JmpOut;
-%         Intr(i).JmpOut = T;
-%     end
-% end
+sites = cell2mat(bonds(:,1:2));
+exchange = repmat(J, size(sites,1), 3);
+types = {'x-type', 'y-type', 'z-type'};
+for a = 1:3
+    rows = strcmp(bonds(:,3), types{a});
+    exchange(rows,a) = J + K(a);
 end
-
-function [int_cell, count] = add_intr(Para, int_cell, Bond_info, count)
-int_cell{count, 1} = Bond_info{1};
-int_cell{count, 2} = Bond_info{2};
-switch Bond_info{3}
-    case 'x-type'
-        int_cell{count, 3} = 'Sx';
-        int_cell{count, 4} = 'Sx';
-    case 'y-type'
-        int_cell{count, 3} = 'Sy';
-        int_cell{count, 4} = 'Sy';
-    case 'z-type'
-        int_cell{count, 3} = 'Sz';
-        int_cell{count, 4} = 'Sz';
-end
-int_cell{count, 5} = Para.Model.K;
-
-count = count + 1;
+Intr = DiagonalExchangeMap(Para.d, sites, exchange);
 end

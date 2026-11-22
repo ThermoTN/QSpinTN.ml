@@ -1,19 +1,6 @@
 function [ Lattice, ModelConf ] = SpinModel_SLSS( )
-% -------------------------------------------------------------
-% Triangular lattice
-% Transverse field Ising ModelConf
-% Parameter:
-%           J1     Nearest neighbor term
-%           J2     Next-nearest neighbor term
-%           Delta  Transverse field term
-%           gz     Lande factor of Sz direction
-%
-% Hamiltonian:
-%   H = J1 \sum_<i,j> Sz_i Sz_j
-%       + J2 \sum_<<i,j>> Sz_i Sz_j
-%       - Delta\sum_i Sx_i
-%       - hz\sum_i Sz_i
-% -------------------------------------------------------------
+% Square-lattice Shastry-Sutherland model.
+% J couples square edges and JD couples orthogonal diagonal dimers.
 
 % =============================================================
 % DEFAULT SETTINGS
@@ -33,6 +20,7 @@ ModelConf.Para_Name = {'J'; 'JD'};
 ModelConf.Para_Unit = {'K'; 'K'};
 % Energy scale of this model, choose one from ModelConf.Para_Name
 ModelConf.Para_EnScale = 'J';
+ModelConf.Para_EnScaleWhenZero = 1;  % kelvin, for the J = 0 limit
 ModelConf.Para_Range = cell(length(ModelConf.Para_Name), 1);
 
 ModelConf.gFactor_Num = 3;
@@ -56,8 +44,8 @@ ModelConf.gFactor_Vec{3} = [0,0,1];
 % =============================================================
 % LATTICE GEOMETRY SETTINGS
 % =============================================================
-Lattice.Lx = 3;
-Lattice.Ly = 3;
+Lattice.Lx = 4;
+Lattice.Ly = 2;   % small torus suitable for dense ED
 Lattice.BCX = 'PBC';
 Lattice.BCY = 'PBC';
 Lattice.L = Lattice.Lx * Lattice.Ly;

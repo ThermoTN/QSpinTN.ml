@@ -2,9 +2,11 @@ function [ Bond_cell, nn_num, nnn_num ] = Bond_Info_Kitaev( Para )
 
 Lx = Para.Geo.Lx;
 Ly = Para.Geo.Ly;
-% keyboard;
+if isfield(Para.Geo, 'BCX') && ~strcmp(Para.Geo.BCX, 'OBC')
+    error('QSpinTN:Kitaev:Boundary', 'The honeycomb strip requires OBC along x.');
+end
 if mod(Lx, 2) ~= 1 || mod(Ly, 2) ~= 0
-    error('Wrong geometry!')
+    error('QSpinTN:Kitaev:Geometry', 'Use an odd Lx and an even Ly for the honeycomb strip.');
 end
 L = Lx * Ly;
 Bond_num = (Lx - 1) * (Ly - 1) / 2 + Ly / 2 + Ly * (Lx - 1);

@@ -1,4 +1,5 @@
 % Six-site honeycomb hexagon. Each gamma bond has J Si.Sj + Kgamma Si^gamma Sj^gamma.
+% With z vertical, the perimeter 2-4-6-5-3-1-2 has bond types x-y-z-x-y-z.
 repo = fileparts(fileparts(fileparts(mfilename('fullpath'))));
 addpath(fullfile(repo,'SpinModel'), fullfile(repo,'SpinModel','IntrcMap_Folder'), ...
     fullfile(repo,'ManyBodySolver','TensorFunction'));

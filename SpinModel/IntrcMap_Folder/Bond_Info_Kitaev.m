@@ -43,24 +43,16 @@ nnn_num = 0;
         end
     end
     
-    % x-type
-    if mod(x, 2) == 1 && x ~= Lx
-        for y = 1:1:Ly
+    % In the undistorted honeycomb, x slopes up-right and y down-right.
+    if x < Lx
+        for y = 1:Ly
             Bond_cell{count, 1} = bnum + y;
             Bond_cell{count, 2} = bnum + y + Ly;
-            Bond_cell{count, 3} = 'x-type';
-            
-            count = count + 1;
-        end
-    end
-    
-    % y-type
-    if mod(x,2) == 0
-        for y = 1:1:Ly
-            Bond_cell{count, 1} = bnum + y;
-            Bond_cell{count, 2} = bnum + y + Ly;
-            Bond_cell{count, 3} = 'y-type';
-            
+            if mod(x+y,2) == 1
+                Bond_cell{count, 3} = 'x-type';
+            else
+                Bond_cell{count, 3} = 'y-type';
+            end
             count = count + 1;
         end
     end

@@ -51,8 +51,12 @@ historical files may have trimmed diagnostics and an unscaled first energy.
 
 Hooks `GettanTRGCorr` and `savetanTRGRslt` are optional. If present, their errors
 propagate; check required observables/output explicitly. Environment storage
-and full-result saving are separate. Cm is derived downstream by
-`ManyBodySolver/ThDQ_func.m`; see [units](../qspintn-units/SKILL.md).
+and full-result saving are separate. To fit heat capacity, check the actual
+sampling of `En` on the evolution grid and compare the resulting molar Cm at
+the experimental temperatures. `ManyBodySolver/ThDQ_func.m` differentiates a
+smoothing spline and reports only interior temperatures. See the
+[Cm grid and convergence procedure](references/parameters.md#heat-capacity-grid-and-convergence)
+and [unit conventions](../qspintn-units/SKILL.md).
 
 ## Fixed-input checks and timing
 

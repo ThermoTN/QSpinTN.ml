@@ -65,6 +65,37 @@ linear regions, the helper accepts `[B, step1, ..., stepN]` and
 Compare finer schedules before interpreting Cm;
 `TSRGStol=1e-12` does not imply thermodynamic accuracy of `1e-12`.
 
+### Heat capacity grid and convergence
+
+`GettanTRGRslt` returns the measured sweep energies in `En` (natural energy
+per site) and their dimensionless inverse temperatures in `beta`.
+`GetResult(...,'Cm')` preserves that grid in `betaOri`. In
+`ManyBodySolver/ThDQ_func.m`, MATLAB `csaps(log(beta),real(En))` fits a cubic
+smoothing spline to the energy data using its default smoothing parameter.
+The reported natural heat capacity is `-beta * dEn/d(log beta)`. With energy
+unit `ES` in kelvin, `T_K = ES/beta` and `Cm_l = Cm * R` in J/(mol spin K).
+
+The spline uses all sweep energies. `ThDQ_func` evaluates its derivative on a
+separate logarithmic grid (five points per octave) starting strictly above
+`betaOri(5)` and ending at or below `betaOri(end-4)`, within the tabulated grid.
+Use the actual returned `betaCHA` or `T_l` to check coverage of each requested
+temperature. A successful evolution to `beta_max` can leave part of the desired
+Cm interval outside the reported grid.
+
+For a fixed candidate, geometry, magnetic field, `MCrit` and SETTN settings,
+repeat with smaller `tau_step` over the fitted interval and adjust `beta_c`
+as needed. Inspect the spacings in `log(betaOri)` where Cm changes rapidly.
+A schedule that doubles beta collects one energy per octave in that region,
+even though the derivative is reported at five temperatures per octave.
+If endpoint coverage fails, check `tau0` and the early steps on the hot side,
+or `beta_max` and the final steps on the cold side. Verify against the returned
+grid after each change.
+Compare Cm in experimental units at identical, covered temperatures, recording
+the largest difference and where it occurs. Use absolute differences where Cm
+is near zero. If the refinement moves Cm appreciably relative to the required
+accuracy, refine the sweep grid again. Compare with ED for a small matching
+cluster, then test retained dimension at fixed schedule and geometry.
+
 ## Select CBE and disk environments
 
 After importing the model and solver parameters:

@@ -15,12 +15,12 @@ the chain example and are not a low-temperature convergence guarantee.
 | `Para` field | Code default | Meaning | Recommended start |
 | --- | --- | --- | --- |
 | `MCrit` | Required | Retained thermal MPO cap for two-site/CBE evolution. Fixed one-site preserves supplied ranks. | `128` for a small local comparison; the chain example uses `200`. Determine production values by convergence. |
-| `TanTRGUpdateSites` | `"auto"` | `1`, `2`, `"cbe"`, or legacy automatic switching. | `"cbe"` for RSVD expansion and `2` as a comparison; preserve `"auto"` for the existing workflow. |
+| `TanTRGUpdateSites` | `"cbe"` | `"cbe"` uses one-site RSVD expansion, `1` fixes the MPO ranks, and `2` uses two-site updates. The full driver also accepts `"auto"`. | Use the CBE default. Select `2` for a two-site comparison or `"auto"` to reproduce the legacy switching scheme. |
 | `Full2` | Required in auto mode | `true` keeps auto in two-site mode throughout. | `true` for a two-site baseline; use `false` only for an intended switch. Ignored in explicit modes. |
 | `beta_switch` | Required for auto with `Full2=false` | Switch to one-site after a complete sweep exceeds this beta. | Example value `2`; choose from the accuracy of the evolved MPO, not as a universal threshold. |
-| `tau0` | Required | SETTN exponent in `rho=exp(-tau0*H)`; initial reported natural-unit inverse temperature is `beta=2*tau0`. | `2^-15` as in the example; check initialization independently. |
+| `tau0` | Required | SETTN exponent in `rho=exp(-tau0*H)`. | Start the default grid at `tau0=2^-15`, giving `beta0=2^-14`. |
 | `beta_max` | Required | Stop after the first complete sweep reaching/exceeding this inverse temperature. | Set from the desired lowest natural temperature; the example uses `32`. The last point may overshoot. |
-| `tau_step`, `beta_c` | Required | Step list and matching beta thresholds read by `GetNowtau`; one full sweep advances beta by `4*tau`. | Use the example's `GetStepFunc` to build both arrays, then compare a smaller step at common temperatures. See schedule below. |
+| `tau_step`, `beta_c` | Required | Sweep steps and their upper beta thresholds. Each sweep advances beta by `4*tau`. | Double beta, then use one constant beta increment to the cold endpoint. See the construction below. |
 | `tau` | Required only for direct `TanTRGSweep` | Single-sweep evolution step; `tanTRGMain` replaces it from the schedule. | Use the same positive step for each method in a fixed-input comparison. |
 | `TSRGStol` | Required for two-site/CBE evolution | Post-evolution SVD cutoff; CBE compares singular values normalized by their 2-norm. Also used for SETTN's logarithmic-norm change stopping test. | `1e-12`; a tiny cutoff does not bound projection, step or finite-bond errors. |
 | `TanTRGEnvStorage` | `'memory'` | `'disk'` offloads rolling sweep environments only. | `'memory'` when RAM permits; `'disk'` when environments dominate memory. |
@@ -48,22 +48,37 @@ initialization path. Changing `MCrit` in `GettanTRGRslt` changes both caps, so
 record the actual initial MPO ranks. To compare only evolution methods, prepare
 one fixed initial MPO and pass copies to `TanTRGSweep`.
 
-The chain importer's local helper can construct a piecewise schedule:
+The default cooling schedule uses two regions in inverse temperature. Start
+at `beta0=2*tau0` and double beta until a chosen doubling point B. The sweep
+that arrives at B advances by B/2. From B onward use one constant increment
+Δβ ≥ B/2. This makes successive sweep increments nondecreasing across the
+switch. The chain example switches at B=1 and uses Δβ=1, giving
+`..., 0.25, 0.5, 1, 2, 3, ..., 32`. This crossover is independent of the
+`beta_switch` field that selects the tensor update method.
+
+The following MATLAB settings directly construct the schedule consumed by
+`GetNowtau`. Each `beta_c` is an exclusive upper bound on the **current** beta.
 
 ```matlab
 Para.tau0 = 2^-15;
 Para.beta_max = 32;
-[Para.tau_step, Para.beta_c] = GetStepFunc(Para.tau0, [1, 0.25], Para.beta_max);
+nDouble = 14;                         % choose B = beta0 * 2^nDouble
+betaHot = (2*Para.tau0) * 2.^(0:nDouble);
+deltaBeta = 1;                        % constant increment from B onward
+assert(deltaBeta >= betaHot(end)/2);
+Para.beta_c = [betaHot(2:end), Inf];
+Para.tau_step = [diff(betaHot), deltaBeta] / 4;
 ```
 
-`GetStepFunc` is local to that importer, not a globally callable API. Edit it
-there, or supply both arrays directly. This example approximately doubles beta
-up to `1`, then uses `tau=0.25`, hence `delta_beta=1`, to beta `32`.
-It is **inverse temperature** that increases, so the system cools. For multiple
-linear regions, the helper accepts `[B, step1, ..., stepN]` and
-`[beta1, ..., betaN]`: after doubling to `B`, region `j` has `delta_beta=4*step_j`.
-Compare finer schedules before interpreting Cm;
-`TSRGStol=1e-12` does not imply thermodynamic accuracy of `1e-12`.
+Choose B early enough that the constant step resolves the temperature range
+of interest. If a desired crossover lies between doubling points, use the
+earlier point; inserting a remainder to hit the crossover can shorten a sweep.
+For an energy scale `ES` in kelvin, target `beta_max=ES/T_min`. The driver
+stops at the first full sweep reaching or passing this target. Keep Δβ fixed
+through that sweep. If an exact cold endpoint is needed in the linear region,
+choose B and Δβ in advance so `beta_max = B + N*deltaBeta` for a positive
+integer N and `deltaBeta >= B/2`. The solver also accepts explicit custom
+tables; the two-region rule specifies the default schedule.
 
 ### Heat capacity grid and convergence
 
@@ -83,13 +98,15 @@ temperature. A successful evolution to `beta_max` can leave part of the desired
 Cm interval outside the reported grid.
 
 For a fixed candidate, geometry, magnetic field, `MCrit` and SETTN settings,
-repeat with smaller `tau_step` over the fitted interval and adjust `beta_c`
-as needed. Inspect the spacings in `log(betaOri)` where Cm changes rapidly.
+compare separate runs with finer constant steps throughout the linear region.
+For example, change B=1, Δβ=1 to B=0.5, Δβ=0.5 while keeping the same
+`tau0`. Inspect the spacings in `log(betaOri)` where Cm changes rapidly.
 A schedule that doubles beta collects one energy per octave in that region,
 even though the derivative is reported at five temperatures per octave.
-If endpoint coverage fails, check `tau0` and the early steps on the hot side,
-or `beta_max` and the final steps on the cold side. Verify against the returned
-grid after each change.
+If hot-side coverage of the fit is insufficient, inspect the excluded initial
+energy points and the spline's output grid. For cold-side coverage, extend
+`beta_max` with the same constant step to supply the extra energy points
+needed by the derivative. Verify the returned temperature range after each change.
 Compare Cm in experimental units at identical, covered temperatures, recording
 the largest difference and where it occurs. Use absolute differences where Cm
 is near zero. If the refinement moves Cm appreciably relative to the required
@@ -108,10 +125,11 @@ Para.TanTRGKeepEnv = false;
 Rslt = GettanTRGRslt(Para);
 ```
 
-`TanTRGUpdateSites="auto"` is the default and preserves the old scheme: start
-with two-site evolution; if `Full2=false`, switch to fixed one-site evolution
-after the completed sweep exceeds `beta_switch`. Numeric `1` / `2` and `"cbe"`
-force the selected scheme from the initial MPO. CBE uses the
+With `TanTRGUpdateSites` omitted, every sweep uses CBE, including the first.
+Select `"auto"` explicitly to start with two-site evolution. In that mode,
+`Full2=true` keeps two-site evolution throughout. With `Full2=false`, the
+driver switches to fixed one-site evolution for the sweep after the inverse
+temperature first exceeds `beta_switch`. CBE uses the
 [shared RSVD pre-expansion controls](../../references/cbe.md). Fixed one-site
 does not grow the input bonds; CBE and two-site can grow them. The legacy
 two-site tensor layout requires `L>=3`.
@@ -139,11 +157,20 @@ point, now use the same Hamiltonian scale and per-site normalization.
 the former endpoint trimming has been removed. Raw historical results can have
 different diagnostic lengths and an unscaled initial energy.
 
-`Rslt.TanTRGInfo.Sweeps` records mode, beta, elapsed sweep seconds, retained bond,
-truncation, entropy, added states, expansion seconds and maximum expanded bond.
-`TanTRGSweep(rho,H,Para)` runs exactly one full sweep with `Para.tau` and explicit
-mode `1`, `2` or `"cbe"`; an optional fourth environment-store argument reuses
-prepared environments. Inputs must have the orthogonality center at site 1,
+Each completed sweep prints `sites`, `beta`, `En`, `D`, `time`, `LnZ`, `EE`,
+`TruncationError` and `MinKeptSV` to `Para.fileID`. The last three aggregate
+the bond SVDs from both directions. `EE` is the maximum MPO entanglement
+entropy computed from the full normalized squared spectrum (natural logarithm).
+`TruncationError` is the maximum fraction of squared singular values discarded
+at any split. `MinKeptSV` is the smallest retained singular value across all
+splits, with each local spectrum normalized by its full pre-truncation 2-norm.
+For sweep `k`, read `LnZ` from `Rslt.LnZ(k+1)` and the other three from
+`Rslt.TanTRGInfo.Sweeps(k)` as `Entropy`, `TruncationError` and `MinKeptSV`.
+The sweep record also includes the added states, expansion time and largest expanded bond.
+
+`TanTRGSweep(rho,H,Para)` runs one full sweep with `Para.tau`. It defaults to CBE
+and accepts explicit modes `1`, `2` and `"cbe"`. Pass a prepared environment
+store as the fourth argument to reuse it. Inputs must have the orthogonality center at site 1,
 right isometries at sites 2:L, unit Frobenius norm in the tensors, and the global
 amplitude in `lgnorm`. This is also the entry point for fixed-input benchmarks.
 

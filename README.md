@@ -245,7 +245,7 @@ Please [join our Slack community](https://join.slack.com/t/qspintnml/shared_invi
 ### RSVD-CBE and thermal environment storage
 
 [DMRG](skills/qspintn-dmrg/SKILL.md) accepts `DMRGUpdateSites="cbe"`;
-[tanTRG](skills/qspintn-tantrg/SKILL.md) accepts `TanTRGUpdateSites="cbe"` and
+[tanTRG](skills/qspintn-tantrg/SKILL.md) defaults to `TanTRGUpdateSites="cbe"` and supports
 `TanTRGEnvStorage='disk'` (also for fixed one/two-site modes). Updated example
 importers expose the [RSVD controls](skills/references/cbe.md).
 `MCrit` caps retained states; `CBEExpansionCap` optionally caps temporary expansion.

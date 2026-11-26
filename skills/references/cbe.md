@@ -1,7 +1,8 @@
 # RSVD-CBE parameters and expansion strategy
 
-Select `DMRGUpdateSites="cbe"` or `TanTRGUpdateSites="cbe"`. These are single-site
-sweeps with **pre-expansion**, followed by SVD truncation to `MCrit`.
+tanTRG uses CBE by default (`TanTRGUpdateSites="cbe"`). For DMRG, select
+`DMRGUpdateSites="cbe"`. Both use single-site sweeps with **pre-expansion**,
+followed by SVD truncation to `MCrit`.
 
 This is the shared parameter reference for the [DMRG skill](../qspintn-dmrg/SKILL.md)
 and [tanTRG skill](../qspintn-tantrg/SKILL.md). Defaults below are implemented in

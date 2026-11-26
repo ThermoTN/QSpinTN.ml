@@ -74,7 +74,7 @@ for warm starts and diagnostics.
 
 ## RSVD-CBE tanTRG and disk environments
 
-After the tanTRG importer, set `Para.TanTRGUpdateSites="cbe"` to use CBE, or
+This example uses the default RSVD-CBE update. Set
 `Para.TanTRGEnvStorage='disk'` to offload environments. Choose a writable scratch
 root for the machine. Parameter meanings, defaults and starting values live in
 the [tanTRG parameter guide](../../skills/qspintn-tantrg/references/parameters.md)

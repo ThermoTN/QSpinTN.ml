@@ -38,13 +38,15 @@ classdef TensorSweep
             B=reshape(permute(reshape(B,dl*d,w,dr*d),[1,3,2]),dl*d,dr*d*w);
             Y=reshape(permute(reshape(B*g,dl,d,dr,d),[1,3,2,4]),dl,dr,d*d);
         end
-        function [site,bond,logNorm,entropy,discarded] = split(center,direction,cap,tol)
+        function [site,bond,logNorm,entropy,discarded,minKeptSV] = split(center,direction,cap,tol)
             if direction<0, center=permute(center,[2,1,3]); end
             [dl,dr,d]=size(center);
             [U,S,V]=svd(reshape(permute(center,[1,3,2]),dl*d,dr),'econ');
             s=diag(S); total=sum(s.^2);
             assert(isfinite(total) && total>0,'TensorSweep:Norm','Zero or nonfinite center norm.');
-            keep=max(1,min(cap,sum(s/sqrt(total)>tol)));
+            normalizedS=s/sqrt(total);
+            keep=max(1,min(cap,sum(normalizedS>tol)));
+            minKeptSV=normalizedS(keep);
             discarded=sum(s(keep+1:end).^2)/total;
             p=s(s>0).^2/total; entropy=-sum(p.*log(p));
             ns=norm(s(1:keep)); logNorm=log(ns);

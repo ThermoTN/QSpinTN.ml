@@ -15,12 +15,23 @@ and calls `tanTRGMain`. Follow `Example/Example_SpinChain_2_tanTRG/` for geometr
 interaction map, natural field and logging. Resolve its specific importer;
 similarly named importers configure other solvers.
 
+## Choosing the temperature grid
+
+Start SETTN at `tau0 = 2^-15`. The first reported inverse temperature is
+`beta0 = 2*tau0 = 2^-14`. By default, double beta at high temperature, then
+switch once, on a doubling-grid point, to equal increments in beta through
+the lowest temperature. Each full sweep advances `delta_beta = 4*tau`.
+The first constant increment must be at least the preceding doubling increment.
+Keep that step even for the final sweep. To sample a feature more finely,
+choose an earlier switch and a smaller constant step for the entire tail of a
+new run. [Grid construction and endpoint selection](references/parameters.md#initialization-rank-and-temperature-schedule)
+
 ## Modes and RSVD expansion
 
-`TanTRGUpdateSites="auto"` defaults to the previous `Full2`/`beta_switch` scheme.
-Numeric `1` / `2` force fixed one-site / two-site; `"cbe"` enables one-site thermal
-projector splitting with RSVD pre-expansion. This is imaginary-time evolution,
-not real-time TDVP. Fixed one-site cannot grow the initial MPO ranks.
+Omit `TanTRGUpdateSites` or set it to `"cbe"` to use one-site thermal projector
+splitting with RSVD bond expansion on every sweep. Set it to `1` for fixed-rank
+one-site evolution or `2` for two-site evolution. In the full driver, select
+`"auto"` explicitly to use the `Full2` and `beta_switch` switching rules.
 
 Read the [shared CBE parameter table and worked examples](../references/cbe.md) for
 `CBERatio`, `CBEOversampling`, `CBEPowerIterations`, `CBESvdTol`, and
@@ -48,6 +59,9 @@ sweep; `GetNowtau` selects the step. The endpoint may exceed `beta_max`.
 `LnZ` and `En` are per site; the initial energy now uses the same scale/division
 as later points. `EE`/`TrunErr` now align with beta, with initial zero placeholders;
 historical files may have trimmed diagnostics and an unscaled first energy.
+Each sweep logs per-site `LnZ`, peak MPO bond entropy and discarded weight,
+and the smallest normalized singular value retained on any bond (`MinKeptSV`).
+See the [sweep output definitions](references/parameters.md#normalization-outputs-and-fixed-input-timing).
 
 Hooks `GettanTRGCorr` and `savetanTRGRslt` are optional. If present, their errors
 propagate; check required observables/output explicitly. Environment storage
@@ -60,8 +74,8 @@ and [unit conventions](../qspintn-units/SKILL.md).
 
 ## Fixed-input checks and timing
 
-`TanTRGSweep(rho,H,Para)` performs exactly one bidirectional sweep for explicit
-mode `1`, `2` or `"cbe"` and `Para.tau`. Use normalized right-canonical tensors
+`TanTRGSweep(rho,H,Para)` performs one bidirectional sweep at `Para.tau`.
+It defaults to `"cbe"` and also accepts `1` or `2`. Use normalized right-canonical tensors
 (center at site 1), with the overall amplitude in `rho.lgnorm`. Copy the same
 input for every method. `TanTRGInfo.Sweeps` and the sweep's second output provide
 sweep time (including disk I/O), retained/expanded bonds, truncation and

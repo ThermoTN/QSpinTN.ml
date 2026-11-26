@@ -3,7 +3,7 @@ function [rho,info] = TwoSiteTanTRGSweep(rho,H,Para,env)
 L=Para.L; q=Para.d^2; delta=Para.tau*exp(H.lgnorm);
 [A,W]=ThermalSweepLayout.pack(rho,H);
 info=struct('TruncationError',0,'Entropy',0,'AddedStates',0, ...
-    'ExpansionSeconds',0,'MaxExpandedBond',0);
+    'ExpansionSeconds',0,'MaxExpandedBond',0,'MinKeptSV',NaN);
 for direction=[1,-1]
     if direction>0, bonds=1:L-1; else, bonds=L-1:-1:1; end
     rolling=1;
@@ -22,9 +22,11 @@ for direction=[1,-1]
         pair=evolve(apply,pair,-delta);
         matrix=reshape(permute(reshape(pair,dl,dr,q,q),[1,3,2,4]),dl*q,dr*q);
         [U,S,V]=svd(matrix,'econ'); s=diag(S); total=sum(s.^2);
-        k=max(1,min(Para.MCrit,sum(s/sqrt(total)>Para.TSRGStol)));
+        normalizedS=s/sqrt(total);
+        k=max(1,min(Para.MCrit,sum(normalizedS>Para.TSRGStol)));
         ns=norm(s(1:k)); rho.lgnorm=rho.lgnorm+log(ns);
         info.TruncationError=max(info.TruncationError,sum(s(k+1:end).^2)/total);
+        info.MinKeptSV=min(info.MinKeptSV,normalizedS(k));
         p=s(s>0).^2/total; info.Entropy=max(info.Entropy,-sum(p.*log(p)));
         U=U(:,1:k); V=V(:,1:k)';
         if direction>0, V=(s(1:k)/ns).*V; else, U=U.*(s(1:k).'/ns); end

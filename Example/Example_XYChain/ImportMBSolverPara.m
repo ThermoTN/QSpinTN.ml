@@ -7,9 +7,9 @@ switch Para.ManyBodySolver
         [Para.tau_step, Para.beta_c ] = GetStepFunc(Para.tau0, [1, 0.25], Para.beta_max);
         
         Para.TSRGStol = 1e-14;
-        Para.Full2 = true; % Full 2-site tdvp
+        Para.Full2 = true; % Keep two-site sweeps in "auto" mode
         Para.beta_switch = 2;
-        Para.TanTRGUpdateSites = "auto"; % 1, 2, "cbe" (RSVD), or legacy Full2/beta_switch
+        Para.TanTRGUpdateSites = "cbe"; % RSVD-CBE by default (1: one-site, 2: two-site, "auto": Full2/beta_switch)
         Para.TanTRGEnvStorage = 'memory'; % 'disk' offloads sweep environments
         Para.TanTRGEnvRoot = '/tmp/ygao'; % Set the appropriate scratch root on a server
         Para.TanTRGKeepEnv = true; % false removes this run's environment directory

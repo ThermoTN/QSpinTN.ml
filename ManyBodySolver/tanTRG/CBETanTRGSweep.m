@@ -6,7 +6,7 @@ cbe=string(Para.TanTRGUpdateSites)=="cbe";
 if cbe, opts=GetCBEOptions(Para); end
 [A,W]=ThermalSweepLayout.pack(rho,H);
 info=struct('TruncationError',0,'Entropy',0,'AddedStates',0, ...
-    'ExpansionSeconds',0,'MaxExpandedBond',0);
+    'ExpansionSeconds',0,'MaxExpandedBond',0,'MinKeptSV',NaN);
 for direction=[1,-1]
     if direction>0, sites=1:L; rolling=1; else, sites=L:-1:1; rolling=1; end
     for i=sites
@@ -48,9 +48,10 @@ for direction=[1,-1]
         center=evolve(apply,A{i},-delta);
         if j>=1 && j<=L
             if cbe, cap=Para.MCrit; tol=Para.TSRGStol; else, cap=inf; tol=0; end
-            [A{i},bond,ln,ee,te]=TensorSweep.split(center,direction,cap,tol);
+            [A{i},bond,ln,ee,te,minKeptSV]=TensorSweep.split(center,direction,cap,tol);
             rho.lgnorm=rho.lgnorm+ln;
             info.TruncationError=max(info.TruncationError,te); info.Entropy=max(info.Entropy,ee);
+            info.MinKeptSV=min(info.MinKeptSV,minKeptSV);
             if direction>0
                 rolling=TensorSweep.extendLeft(rolling,A{i},W{i});
                 env.put(i,'L',permute(rolling,[1,3,2]));

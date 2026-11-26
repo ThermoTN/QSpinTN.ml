@@ -1,6 +1,6 @@
 function Rslt = tanTRGMain(Para,H,rho,Op)
 % Evolve a right-canonical, Frobenius-normalized thermal MPO from beta=2*tau0.
-mode="auto";
+mode="cbe";
 if isfield(Para,'TanTRGUpdateSites'), mode=string(Para.TanTRGUpdateSites); end
 assert(isscalar(mode) && ismember(mode,["1","2","cbe","auto"]), ...
     'TanTRG:Mode','TanTRGUpdateSites must be 1, 2, "cbe" or "auto".');
@@ -23,8 +23,10 @@ while Rslt.beta(end)<Para.beta_max
     Rslt.TrunErr(end+1)=info.TruncationError; Rslt.EE(end+1)=info.Entropy;
     info.Beta=Rslt.beta(end); Rslt.TanTRGInfo.Sweeps=[Rslt.TanTRGInfo.Sweeps,info];
     Rslt=caltdvpThDQ(Para,rho,Op,Rslt);
-    fprintf(Para.fileID,'tanTRG sites=%s beta=%.16g En=%.16g D=%d time=%.6f s\n', ...
-        active,Rslt.beta(end),Rslt.En(end),info.MaxBond,info.SweepSeconds);
+    fprintf(Para.fileID,['tanTRG sites=%s beta=%.16g En=%.16g D=%d time=%.6f s' ...
+        ' LnZ=%.16g EE=%.16g TruncationError=%.16g MinKeptSV=%.16g\n'], ...
+        active,info.Beta,Rslt.En(end),info.MaxBond,info.SweepSeconds, ...
+        Rslt.LnZ(end),info.Entropy,info.TruncationError,info.MinKeptSV);
     % Optional hooks are detected; errors in installed hooks must remain visible.
     if exist('GettanTRGCorr','file')==2, Rslt=GettanTRGCorr(rho,Rslt,Para,Op); end
     if exist('savetanTRGRslt','file')==2, savetanTRGRslt(Para,Rslt); end
